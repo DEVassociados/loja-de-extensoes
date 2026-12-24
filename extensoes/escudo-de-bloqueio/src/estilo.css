@@ -1,0 +1,44 @@
+:root { color-scheme: dark; --bg: #1c1b22; --card: #2b2a33; --texto: #fbfbfe; --sub: #b4b4c0; --acento: #ff7139; --borda: #3a3945; --campo: #15141a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--texto); }
+.popup { width: 320px; padding: 14px; display: grid; gap: 12px; }
+.opcoes { padding: 24px 28px; max-width: 980px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 10px; }
+header strong { display: block; font-size: 14px; }
+header small { color: var(--sub); word-break: break-all; }
+.marca { flex: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffb27a, var(--acento)); }
+.situacao { margin: 0; color: var(--sub); }
+.cartao { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 4px 12px; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.linha + .linha { border-top: 1px solid var(--borda); }
+.linha strong { display: block; }
+.linha small { color: var(--sub); }
+button { font: inherit; border-radius: 8px; padding: 7px 12px; cursor: pointer; color: var(--texto); }
+button:disabled { opacity: .5; cursor: default; }
+.primario { border: 0; background: var(--acento); color: #fff; }
+.secundario { border: 1px solid var(--borda); background: var(--campo); }
+.link { color: var(--sub); }
+h1 { font-size: 20px; margin: 0 0 6px; }
+h2 { font-size: 14px; margin: 22px 0 8px; }
+.sub { color: var(--sub); margin: 0 0 14px; }
+.vazio { color: var(--sub); margin: 8px 0; }
+.chave { position: relative; width: 42px; height: 24px; padding: 0; border: 1px solid var(--borda); border-radius: 999px; background: var(--campo); flex: none; }
+.chave span { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.chave.on { background: var(--acento); border-color: var(--acento); }
+.chave.on span { transform: translateX(18px); }
+.chave:disabled { opacity: .4; }
+textarea { width: 100%; min-height: 180px; background: var(--campo); color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: 10px; font: 12px/1.5 Consolas, monospace; resize: vertical; }
+.acoes { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.acoes small { color: var(--sub); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+th { color: var(--sub); font-weight: 600; }
+td.url { word-break: break-all; max-width: 380px; }
+.ancora { color: var(--sub); }
+/* Configurações do Escudo: campos, regras e listas rolaveis */
+input[type="text"], input:not([type]) { background: var(--campo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; font: inherit; }
+.campo-regra { flex: 1; min-width: 0; font: 12px Consolas, monospace; }
+.linha.regra { gap: 8px; }
+.sel { font: 12px Consolas, monospace; word-break: break-all; }
+h3 { font-size: 13px; margin: 12px 0 8px; color: var(--sub); }
+.lista-rolavel { max-height: 380px; overflow-y: auto; }

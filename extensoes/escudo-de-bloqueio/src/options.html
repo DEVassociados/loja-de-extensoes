@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Configurações do Escudo de bloqueio</title><link rel="stylesheet" href="estilo.css"></head>
+<body class="opcoes">
+  <main>
+    <h1>Escudo de bloqueio</h1>
+    <p class="sub">Bloqueia anúncios e rastreadores com listas de filtros.</p>
+
+    <section class="cartao">
+      <div class="linha">
+        <div><strong>Escudo ativo</strong><small id="regras">Carregando…</small></div>
+        <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
+      </div>
+    </section>
+
+    <h2>Sites com bloqueio de anúncios desativado</h2>
+    <section class="cartao" id="lista-rede"><p class="vazio">Carregando…</p></section>
+
+    <h2>Sites com ocultação de elementos desativada</h2>
+    <section class="cartao" id="lista-cosmetico"><p class="vazio">Carregando…</p></section>
+
+    <h2>Regras de ocultação criadas por você</h2>
+    <p class="sub">Elementos que você ocultou com o seletor da extensão. Edite o seletor no campo, remova a regra ou adicione uma nova.
+      Formato <code>site##seletor</code> (ex.: <code>exemplo.com##.anuncio</code>).</p>
+    <section class="cartao">
+      <div id="regras-pessoais"><p class="vazio">Carregando…</p></div>
+      <div class="acoes" style="margin:10px 0 12px">
+        <input id="regra-nova" type="text" placeholder="exemplo.com##.anuncio" spellcheck="false" style="flex:1">
+        <button id="regra-adicionar" class="secundario">Adicionar regra</button>
+      </div>
+    </section>
+    <div class="acoes">
+      <button id="regras-salvar" class="primario">Salvar regras</button>
+      <small id="regras-estado"></small>
+    </div>
+
+    <h2>Regras padrão</h2>
+    <p class="sub">Regras que vêm com o Escudo. Desligue as que não quiser usar. Use "Restaurar padrões" para voltar ao original.</p>
+    <section class="cartao">
+      <h3>Listas de bloqueio</h3>
+      <div id="padrao-listas"><p class="vazio">Carregando…</p></div>
+    </section>
+    <section class="cartao" style="margin-top:12px">
+      <h3>Ocultação de elementos padrão</h3>
+      <div class="acoes" style="margin:0 0 8px">
+        <input id="padrao-busca" type="text" placeholder="Buscar seletor" spellcheck="false" style="flex:1">
+      </div>
+      <div id="padrao-cosmetico" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+    </section>
+    <div class="acoes">
+      <button id="padrao-restaurar" class="secundario">Restaurar padrões</button>
+      <small id="padrao-estado"></small>
+    </div>
+
+    <h2>Listas de bloqueio importadas</h2>
+    <section class="cartao">
+      <p class="sub">Aceita listas no formato hosts/Pi-hole (<code>0.0.0.0 dominio.com</code>), uma lista de domínios por linha
+        ou regras <code>||dominio.com^</code>. Escolha um arquivo .txt ou informe o endereço (URL) da lista.
+        No Chrome/Edge, o limite é de 30 mil domínios aplicados ao mesmo tempo.</p>
+      <div class="acoes" style="flex-wrap:wrap">
+        <input id="lista-nome" type="text" placeholder="Nome da lista (opcional, para um link ou arquivo)" style="flex:1;min-width:140px">
+        <input id="lista-arquivo" type="file" accept=".txt,text/plain" multiple>
+      </div>
+      <p class="sub" style="margin-top:10px">Um endereço (URL) por linha. Cada link vira uma lista.</p>
+      <textarea id="lista-urls" rows="4" placeholder="https://exemplo.com/lista1.txt&#10;https://exemplo.com/lista2.txt"></textarea>
+      <div class="acoes" style="margin-top:8px">
+        <button id="lista-buscar" class="primario">Importar links</button>
+        <button id="lista-exportar" class="secundario">Exportar listas</button>
+      </div>
+      <div id="lista-itens" style="margin-top:10px"></div>
+      <small id="lista-estado"></small>
+    </section>
+
+    <h2>Filtros personalizados (avançado)</h2>
+    <p class="sub">Uma regra por linha, no formato ABP. <code>||exemplo.com^</code> bloqueia o domínio;
+      <code>@@||exemplo.com^</code> libera; <code>site.com##.anuncio</code> oculta um elemento só nesse site;
+      <code>##.anuncio</code> oculta em todos. Linhas com <code>!</code> são comentários.</p>
+    <textarea id="personalizadas" spellcheck="false" placeholder="||exemplo-anuncio.com^"></textarea>
+    <div class="acoes">
+      <button id="salvar" class="primario">Salvar e aplicar</button>
+      <small id="estado-personalizadas"></small>
+    </div>
+  </main>
+  <script src="filtros.js"></script>
+  <script src="transporte.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

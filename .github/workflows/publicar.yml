@@ -1,0 +1,52 @@
+# Dispara quando uma tag no formato <id>-v<versao> é criada, por exemplo:
+#   git tag escudo-de-bloqueio-v2.3.1 && git push origin escudo-de-bloqueio-v2.3.1
+name: Publicar extensão
+
+on:
+  push:
+    tags:
+      - '*-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+
+      - name: Gerar pacote da versão
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ID="${TAG%-v*}"
+          node scripts/build.js --id "$ID" --tag "$TAG"
+
+      - name: Criar release com o pacote
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Versão publicada automaticamente a partir da tag $GITHUB_REF_NAME."
+
+      - name: Atualizar catálogo na branch main
+        run: |
+          ENTRADAS=$(mktemp -d)
+          cp dist/entrada-*.json "$ENTRADAS/"
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$ENTRADAS"/entrada-*.json dist/
+          node scripts/catalogo.js
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add catalogo.json
+          git commit -m "catálogo: $GITHUB_REF_NAME" || echo "Nada a atualizar."
+          git push origin HEAD:main

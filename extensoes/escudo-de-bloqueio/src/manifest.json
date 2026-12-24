@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "Escudo de bloqueio",
+  "version": "2.3.1",
+  "description": "Bloqueia anúncios, rastreadores e pop-unders: listas de filtros, listas importadas, seletor de elementos e lista por site.",
+  "icons": {
+    "48": "icon.png"
+  },
+  "action": {
+    "default_title": "Escudo de bloqueio",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "anuncios",
+        "enabled": true,
+        "path": "regras/anuncios.json"
+      },
+      {
+        "id": "popunder",
+        "enabled": true,
+        "path": "regras/popunder.json"
+      },
+      {
+        "id": "essenciais",
+        "enabled": true,
+        "path": "regras/essenciais.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "conteudo-popunder.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "conteudo-cosmetico.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "js": [
+        "conteudo-youtube.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dados/cosmetico.json"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

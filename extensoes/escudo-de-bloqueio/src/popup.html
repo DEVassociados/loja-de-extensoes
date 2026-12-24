@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Escudo de bloqueio</title><link rel="stylesheet" href="estilo.css"></head>
+<body class="popup">
+  <header>
+    <span class="marca" aria-hidden="true"></span>
+    <div><strong>Escudo de bloqueio</strong><small id="host">…</small></div>
+  </header>
+  <p id="situacao" class="situacao">Carregando…</p>
+  <section class="cartao">
+    <div class="linha">
+      <div><strong>Escudo ativo</strong><small>Liga ou desliga tudo</small></div>
+      <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
+    </div>
+    <div class="linha">
+      <div><strong>Bloquear anúncios</strong><small>Pedidos de anúncios e rastreadores neste site</small></div>
+      <button id="rede" class="chave" role="switch" aria-checked="false" aria-label="Bloquear anúncios neste site"><span></span></button>
+    </div>
+    <div class="linha">
+      <div><strong>Ocultar elementos</strong><small>Esconde anúncios visíveis neste site</small></div>
+      <button id="cosmetico" class="chave" role="switch" aria-checked="false" aria-label="Ocultar elementos neste site"><span></span></button>
+    </div>
+  </section>
+  <button id="picker" class="secundario" style="width:100%">Selecionar elemento para ocultar</button>
+  <p class="nota">Mudanças em ocultação só valem ao recarregar a página.</p>
+  <a class="link" href="#" id="abrir-config">Configurações</a>
+  <script src="transporte.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

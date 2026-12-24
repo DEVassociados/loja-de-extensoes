@@ -1,0 +1,52 @@
+[
+ {
+  "id": 800000,
+  "priority": 5,
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "urlFilter": "||googlevideo.com^"
+  }
+ },
+ {
+  "id": 800001,
+  "priority": 5,
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "urlFilter": "||ytimg.com^"
+  }
+ },
+ {
+  "id": 800002,
+  "priority": 5,
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "urlFilter": "||youtube.googleapis.com^"
+  }
+ },
+ {
+  "id": 800003,
+  "priority": 5,
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com^"
+  }
+ },
+ {
+  "id": 800010,
+  "priority": 5,
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/embed/"
+  }
+ }
+]
