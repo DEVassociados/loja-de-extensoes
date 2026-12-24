@@ -4,5 +4,9 @@
   "descricao": "Bloqueia anúncios, rastreadores e pop-unders, com filtros personalizados, seletor de elementos e lista por site.",
   "versao": "2.3.1",
   "publicador": "DEVassociados",
-  "excluir": ["testes"]
+  "excluir": [
+    "testes"
+  ],
+  "categoria": "Privacidade",
+  "descricaoLonga": "Bloqueia anúncios, rastreadores e pop-unders em todas as abas.\n\n• Listas de bloqueio prontas, com ligar e desligar\n• Filtros personalizados (formato ABP)\n• Seletor de elementos para ocultar o que você não quer ver\n• Lista de sites com bloqueio desativado\n• Ajuste fino no YouTube (remove blocos de anúncio no player)"
 }

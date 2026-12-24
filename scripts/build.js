@@ -70,6 +70,8 @@ function construir(id) {
     id,
     nome: meta.nome,
     descricao: meta.descricao,
+    descricaoLonga: meta.descricaoLonga || meta.descricao,
+    categoria: meta.categoria || 'Outros',
     versao: meta.versao,
     publicador: meta.publicador || '',
     idLoja: '',
