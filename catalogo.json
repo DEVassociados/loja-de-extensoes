@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "escudo-de-bloqueio",
+    "nome": "Escudo de bloqueio",
+    "descricao": "Bloqueia anúncios, rastreadores e pop-unders, com filtros personalizados, seletor de elementos e lista por site.",
+    "versao": "2.3.1",
+    "publicador": "DEVassociados",
+    "idLoja": "",
+    "loja": "",
+    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/escudo-de-bloqueio-v2.3.1/escudo-de-bloqueio-2.3.1.zip",
+    "sha256": "f43adbee43f0385a464f85133bc56bc7198f16358f41e425601e4492dcc693c7"
+  }
+]
