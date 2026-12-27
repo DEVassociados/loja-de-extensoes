@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "limpeza-de-dados",
+    "nome": "Limpeza de Dados",
+    "descricao": "extensão de limpeza feita o navegador CW",
+    "descricaoLonga": "extensão de limpeza feita o navegador CW",
+    "categoria": "Produtividade",
+    "versao": "1.0.1",
+    "publicador": "DEVassociados",
+    "idLoja": "",
+    "loja": "",
+    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/limpeza-de-dados-v1.0.1/limpeza-de-dados-1.0.1.zip",
+    "sha256": "09d53624584290b6aed11a157ebd8357a7be8bc23f469543fddae58c0a327ada"
+  }
+]
