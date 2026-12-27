@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limpeza de dados</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="painel">
+    <header>
+      <h1>🧹 Limpeza de dados</h1>
+      <p>Apague cache, cookies e dados de sites, por site ou de uma vez.</p>
+    </header>
+
+    <div class="escopo">
+      <button type="button" class="ativo" data-escopo="site">Por site</button>
+      <button type="button" data-escopo="todos">Todos os sites</button>
+    </div>
+
+    <label class="campo">
+      <span>Site</span>
+      <input id="site" type="text" placeholder="ex.: youtube.com" autocomplete="off">
+    </label>
+
+    <div id="opcoes" class="lista"></div>
+    <p id="resultado" class="resultado" role="status"></p>
+  </main>
+  <script src="limpeza-logica.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>

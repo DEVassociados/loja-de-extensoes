@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Limpeza de dados",
+  "version": "1.0.1",
+  "description": "Apague cache, cookies e dados de sites, por site ou de uma vez.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Limpeza de dados",
+    "default_icon": "icon.png",
+    "default_popup": "painel.html"
+  },
+  "options_ui": {
+    "page": "painel.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "tabs",
+    "browsingData"
+  ]
+}

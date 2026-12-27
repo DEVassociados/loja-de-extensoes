@@ -1,0 +1,12 @@
+{
+  "id": "limpeza-de-dados",
+  "nome": "Limpeza de Dados",
+  "descricao": "extensão de limpeza feita o navegador CW",
+  "versao": "1.0.1",
+  "publicador": "DEVassociados",
+  "excluir": [
+    "testes"
+  ],
+  "categoria": "Produtividade",
+  "descricaoLonga": "extensão de limpeza feita o navegador CW"
+}
