@@ -206,6 +206,16 @@ function criarEscudo({ app, dirListas, dirDados, registrarLog, fromElectronDetai
   return {
     iniciar() { carregarEstado(); carregarListas(); return !!idx; },
     anexarSessao,
+    // Popups/abas novas: decide com o tipo 'popup' (regras $popup das listas). Devolve true para bloquear.
+    bloquearPopup(url, paginaUrl) {
+      if (!idx || !url) return false;
+      // So paginas web (http/https) disparam o bloqueio; paginas internas do navegador nao.
+      if (!/^https?:\/\//i.test(String(paginaUrl || ''))) return false;
+      const r = motor.decidir(idx, { url: String(url), tipo: 'popup', paginaUrl: String(paginaUrl || '') });
+      if (!r || r.acao !== 'bloquear') return false;
+      registrarLog && registrarLog('escudo-popup-bloqueado', { url: String(url).slice(0, 200), regra: String(r.regra || '').slice(0, 120) });
+      return true;
+    },
     estado() {
       return {
         ativo,

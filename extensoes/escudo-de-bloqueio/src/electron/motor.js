@@ -5,7 +5,7 @@
 
 // Tipos de recurso do formato ABP e o nome que o Electron entrega em onBeforeRequest.
 const TIPOS = new Set(['document', 'subdocument', 'script', 'image', 'stylesheet', 'xmlhttprequest',
-  'media', 'font', 'object', 'ping', 'websocket', 'other']);
+  'media', 'font', 'object', 'ping', 'websocket', 'popup', 'other']);
 const TIPO_ELECTRON = {
   mainFrame: 'document', subFrame: 'subdocument', script: 'script', image: 'image',
   stylesheet: 'stylesheet', xhr: 'xmlhttprequest', media: 'media', font: 'font',
@@ -74,8 +74,10 @@ function parseRede(linha) {
   for (const bruta of opcoes ? opcoes.split(',') : []) {
     const op = bruta.trim();
     if (!op || OPCOES_IGNORADAS.has(op)) continue;
-    if (op === 'third-party') regra.terceiros = true;
-    else if (op === '~third-party') regra.terceiros = false;
+    if (op === 'third-party' || op === '3p') regra.terceiros = true;
+    else if (op === '~third-party' || op === '~3p') regra.terceiros = false;
+    else if (op === 'first-party' || op === '1p') regra.terceiros = false;
+    else if (op === '~first-party' || op === '~1p') regra.terceiros = true;
     else if (op.startsWith('domain=')) {
       for (const d of op.slice(7).split('|')) {
         if (!d) continue;

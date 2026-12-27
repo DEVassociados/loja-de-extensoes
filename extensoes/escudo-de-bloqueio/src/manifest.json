@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Escudo de bloqueio",
-  "version": "2.3.1",
+  "version": "2.3.4",
   "description": "Bloqueia anúncios, rastreadores e pop-unders: listas de filtros, listas importadas, seletor de elementos e lista por site.",
   "icons": {
     "48": "icon.png"

@@ -41,3 +41,12 @@ Plug-in no Contas Web
 - O motor do Escudo para o Contas Web fica dentro desta extensão, na pasta electron/ (listas, seletor e motor).
 - Basta instalar a extensão no Contas Web: o Escudo passa a funcionar sem arquivos extras no navegador.
 - Após instalar, reinicie o navegador para o Escudo começar a bloquear em todas as abas.
+
+Versão 2.3.2
+- Motor do Contas Web: regras $popup das listas agora valem para popups e abas novas (antes eram ignoradas). Novo metodo bloquearPopup().
+
+Versão 2.3.3
+- Lista popups-sites.txt: bloqueia popups de terceiros abertos pelo animefire.one (anuncios de clique).
+
+Versão 2.3.4
+- Popups de terceiros bloqueados em todos os sites (listas/popups.txt), com excecoes para logins e pagamentos.
