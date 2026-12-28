@@ -1,88 +1,251 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Configurações do Escudo de bloqueio</title><link rel="stylesheet" href="estilo.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escudo de bloqueio — Configurações</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
 <body class="opcoes">
-  <main>
-    <h1>Escudo de bloqueio</h1>
-    <p class="sub">Bloqueia anúncios e rastreadores com listas de filtros.</p>
+<div class="app">
+  <aside class="sidebar">
+    <div class="marca"><span class="logo" aria-hidden="true">🛡</span><div><strong>Escudo de bloqueio</strong><small>v3.1 · proteção inteligente</small></div></div>
+    <nav class="nav" id="nav">
+      <button data-pagina="visao" class="ativo"><span class="ico">◈</span>Visão geral</button>
+      <button data-pagina="auto"><span class="ico">↻</span>Listas automáticas<span class="contador" id="nav-auto">…</span></button>
+      <button data-pagina="popups"><span class="ico">⊘</span>Popup Blocker<span class="contador" id="nav-popups">…</span></button>
+      <button data-pagina="sites"><span class="ico">◎</span>Exceções por site</button>
+      <button data-pagina="regras"><span class="ico">⌘</span>Regras e seletor</button>
+      <button data-pagina="importadas"><span class="ico">⇩</span>Listas importadas</button>
+      <button data-pagina="padrao"><span class="ico">⚙</span>Regras padrão</button>
+      <button data-pagina="backup"><span class="ico">⇄</span>Backup e diagnóstico</button>
+    </nav>
+    <div class="sidebar-foot"><span class="ponto" id="ponto-estado"></span><span id="rodape-estado">Carregando…</span></div>
+  </aside>
 
-    <section class="cartao">
-      <div class="linha">
-        <div><strong>Escudo ativo</strong><small id="regras">Carregando…</small></div>
-        <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
+  <main class="conteudo">
+    <div class="topbar">
+      <div><h1 id="titulo">Visão geral</h1><p id="subtitulo">Controle o bloqueio de anúncios, rastreadores e popups em um só lugar.</p></div>
+      <div class="topbar-acoes">
+        <button id="atualizar-tudo">Atualizar listas</button>
+        <button id="abrir-popup" class="primario">Abrir popup</button>
       </div>
-    </section>
-
-    <h2>Sites com bloqueio de anúncios desativado</h2>
-    <section class="cartao" id="lista-rede"><p class="vazio">Carregando…</p></section>
-
-    <h2>Sites com ocultação de elementos desativada</h2>
-    <section class="cartao" id="lista-cosmetico"><p class="vazio">Carregando…</p></section>
-
-    <h2>Regras de ocultação criadas por você</h2>
-    <p class="sub">Elementos que você ocultou com o seletor da extensão. Edite o seletor no campo, remova a regra ou adicione uma nova.
-      Formato <code>site##seletor</code> (ex.: <code>exemplo.com##.anuncio</code>).</p>
-    <section class="cartao">
-      <div id="regras-pessoais"><p class="vazio">Carregando…</p></div>
-      <div class="acoes" style="margin:10px 0 12px">
-        <input id="regra-nova" type="text" placeholder="exemplo.com##.anuncio" spellcheck="false" style="flex:1">
-        <button id="regra-adicionar" class="secundario">Adicionar regra</button>
-      </div>
-    </section>
-    <div class="acoes">
-      <button id="regras-salvar" class="primario">Salvar regras</button>
-      <small id="regras-estado"></small>
     </div>
+    <div id="aviso" class="banner" style="display:none"></div>
 
-    <h2>Regras padrão</h2>
-    <p class="sub">Regras que vêm com o Escudo. Desligue as que não quiser usar. Use "Restaurar padrões" para voltar ao original.</p>
-    <section class="cartao">
-      <h3>Listas de bloqueio</h3>
-      <div id="padrao-listas"><p class="vazio">Carregando…</p></div>
-    </section>
-    <section class="cartao" style="margin-top:12px">
-      <h3>Ocultação de elementos padrão</h3>
-      <div class="acoes" style="margin:0 0 8px">
-        <input id="padrao-busca" type="text" placeholder="Buscar seletor" spellcheck="false" style="flex:1">
+    <!-- ============ VISÃO GERAL ============ -->
+    <section class="pagina visivel" data-pagina="visao">
+      <div class="grade-kpi">
+        <div class="kpi"><div class="rotulo">Status</div><div class="valor" id="kpi-status">…</div><div class="detalhe" id="kpi-status-det">—</div></div>
+        <div class="kpi"><div class="rotulo">Regras ativas</div><div class="valor" id="kpi-regras">…</div><div class="detalhe" id="kpi-fontes">—</div></div>
+        <div class="kpi"><div class="rotulo">Bloqueios</div><div class="valor" id="kpi-bloqueios">…</div><div class="detalhe">desde a instalação</div></div>
+        <div class="kpi"><div class="rotulo">Popups</div><div class="valor" id="kpi-popups">…</div><div class="detalhe" id="kpi-popups-det">—</div></div>
       </div>
-      <div id="padrao-cosmetico" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+      <div class="grade-2">
+        <section class="cartao">
+          <h2>Proteção principal</h2>
+          <p class="descricao">Desliga temporariamente todo o bloqueio sem apagar suas regras ou exceções.</p>
+          <div class="linha">
+            <div class="info"><strong>Escudo ativo</strong><small id="visao-detalhe">Carregando…</small></div>
+            <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
+          </div>
+          <div class="linha">
+            <div class="info"><strong>Atualização automática das listas</strong><small>Baixa e aplica listas novas sem intervenção manual</small></div>
+            <button id="visao-auto-chave" class="chave" role="switch" aria-checked="false" aria-label="Atualização automática"><span></span></button>
+          </div>
+          <h3>Testar uma URL</h3>
+          <p class="sub">Verifica se uma página ou recurso seria bloqueado pelas regras atuais.</p>
+          <div class="acoes">
+            <input id="testar-url" type="text" placeholder="https://exemplo.com/anuncio.js" style="flex:1" spellcheck="false">
+            <button id="testar-btn">Testar</button>
+          </div>
+          <small id="testar-resultado" class="margem" style="display:block"></small>
+        </section>
+        <section class="cartao">
+          <h2>Atividade recente</h2>
+          <p class="descricao">Últimos bloqueios e decisões de popup registrados pelo Escudo.</p>
+          <div id="eventos" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+        </section>
+      </div>
     </section>
-    <div class="acoes">
-      <button id="padrao-restaurar" class="secundario">Restaurar padrões</button>
-      <small id="padrao-estado"></small>
-    </div>
 
-    <h2>Listas de bloqueio importadas</h2>
-    <section class="cartao">
-      <p class="sub">Aceita listas no formato hosts/Pi-hole (<code>0.0.0.0 dominio.com</code>), uma lista de domínios por linha
-        ou regras <code>||dominio.com^</code>. Escolha um arquivo .txt ou informe o endereço (URL) da lista.
-        No Chrome/Edge, o limite é de 30 mil domínios aplicados ao mesmo tempo.</p>
-      <div class="acoes" style="flex-wrap:wrap">
-        <input id="lista-nome" type="text" placeholder="Nome da lista (opcional, para um link ou arquivo)" style="flex:1;min-width:140px">
-        <input id="lista-arquivo" type="file" accept=".txt,text/plain" multiple>
-      </div>
-      <p class="sub" style="margin-top:10px">Um endereço (URL) por linha. Cada link vira uma lista.</p>
-      <textarea id="lista-urls" rows="4" placeholder="https://exemplo.com/lista1.txt&#10;https://exemplo.com/lista2.txt"></textarea>
-      <div class="acoes" style="margin-top:8px">
-        <button id="lista-buscar" class="primario">Importar links</button>
-        <button id="lista-exportar" class="secundario">Exportar listas</button>
-      </div>
-      <div id="lista-itens" style="margin-top:10px"></div>
-      <small id="lista-estado"></small>
+    <!-- ============ LISTAS AUTOMÁTICAS ============ -->
+    <section class="pagina" data-pagina="auto">
+      <section class="cartao">
+        <h2>Listas mantidas pelas comunidades</h2>
+        <p class="descricao">uBlock Origin, EasyList/AdBlock Plus, AdGuard, Fanboy e lista portuguesa. O Escudo baixa, armazena em cache e atualiza sozinho — você não precisa adicionar links manualmente.</p>
+        <div class="linha">
+          <div class="info"><strong>Atualização automática</strong><small id="auto-ultima">Nunca atualizada</small></div>
+          <button id="auto-ativo" class="chave" role="switch" aria-checked="false" aria-label="Atualização automática"><span></span></button>
+        </div>
+        <div class="linha">
+          <div class="info"><strong>Frequência de atualização</strong><small>Verifica se há mudanças usando ETag / Last-Modified</small></div>
+          <select id="auto-intervalo">
+            <option value="1">A cada 1 hora</option>
+            <option value="3">A cada 3 horas</option>
+            <option value="6">A cada 6 horas</option>
+            <option value="12">A cada 12 horas</option>
+            <option value="24">A cada 24 horas</option>
+          </select>
+        </div>
+        <h3>Perfil de proteção</h3>
+        <div class="seletor-modo" id="auto-perfis"></div>
+        <div class="acoes margem">
+          <button id="auto-atualizar" class="primario">Atualizar agora</button>
+          <button id="auto-forcar">Baixar todas novamente</button>
+          <button id="auto-restaurar">Restaurar seleção padrão</button>
+          <small id="auto-estado"></small>
+        </div>
+      </section>
+      <section class="cartao">
+        <div class="filtro-cabecalho">
+          <h2 style="margin:0">Listas do catálogo</h2>
+          <input id="auto-busca" type="text" placeholder="Buscar lista, fonte ou categoria…" style="max-width:280px">
+          <select id="auto-categoria" style="max-width:180px">
+            <option value="">Todas as categorias</option>
+            <option>Anúncios</option><option>Privacidade</option><option>Incomodos</option>
+            <option>Compatibilidade</option><option>Regional</option><option>Segurança</option>
+          </select>
+          <span id="auto-contagem" class="sub"></span>
+        </div>
+        <div id="auto-listas" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+      </section>
     </section>
 
-    <h2>Filtros personalizados (avançado)</h2>
-    <p class="sub">Uma regra por linha, no formato ABP. <code>||exemplo.com^</code> bloqueia o domínio;
-      <code>@@||exemplo.com^</code> libera; <code>site.com##.anuncio</code> oculta um elemento só nesse site;
-      <code>##.anuncio</code> oculta em todos. Linhas com <code>!</code> são comentários.</p>
-    <textarea id="personalizadas" spellcheck="false" placeholder="||exemplo-anuncio.com^"></textarea>
-    <div class="acoes">
-      <button id="salvar" class="primario">Salvar e aplicar</button>
-      <small id="estado-personalizadas"></small>
-    </div>
+    <!-- ============ POPUP BLOCKER ============ -->
+    <section class="pagina" data-pagina="popups">
+      <div class="banner aviso"><strong>Popup Blocker (strict)</strong>Sempre que um site tentar abrir uma nova janela, aba ou pop-up, o Escudo avisa e você decide: permitir ou bloquear, apenas uma vez ou para sempre naquele site.</div>
+      <section class="cartao">
+        <h2>Modo de atuação</h2>
+        <div class="seletor-modo" id="popup-modos">
+          <button class="modo" data-modo="strict"><strong>🔔 Avisar sempre (strict)</strong><small>Pergunta antes de abrir qualquer popup novo. Nada é bloqueado sem você saber.</small></button>
+          <button class="modo" data-modo="auto"><strong>⚡ Inteligente</strong><small>Bloqueia redirecionadores de anúncio conhecidos e avisa sobre o restante.</small></button>
+          <button class="modo" data-modo="desligado"><strong>○ Desligado</strong><small>Permite todos os popups (deixa outros bloqueadores agirem).</small></button>
+        </div>
+      </section>
+      <div class="grade-2">
+        <section class="cartao">
+          <h3>Permitidos / bloqueados por site</h3>
+          <div class="acoes espaco">
+            <input id="popup-dominio" type="text" placeholder="exemplo.com" style="flex:1" spellcheck="false">
+            <button id="popup-permitir">Permitir</button>
+            <button id="popup-bloquear">Bloquear</button>
+          </div>
+          <div id="popup-regras" class="lista-rolavel"><p class="vazio">Nenhuma regra de site.</p></div>
+        </section>
+        <section class="cartao">
+          <h3>Histórico de popups</h3>
+          <div id="popup-historico" class="lista-rolavel"><p class="vazio">Nenhum popup registrado ainda.</p></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ EXCEÇÕES POR SITE ============ -->
+    <section class="pagina" data-pagina="sites">
+      <div class="grade-2">
+        <section class="cartao">
+          <h2>Sem bloqueio de anúncios</h2>
+          <p class="descricao">Nestes sites o Escudo não bloqueia pedidos de rede.</p>
+          <div class="acoes espaco">
+            <input id="site-rede-novo" type="text" placeholder="exemplo.com" spellcheck="false" style="flex:1">
+            <button id="site-rede-adicionar">Adicionar</button>
+          </div>
+          <div id="lista-rede" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+        </section>
+        <section class="cartao">
+          <h2>Sem ocultação de elementos</h2>
+          <p class="descricao">Nestes sites o CSS de ocultação não é aplicado.</p>
+          <div class="acoes espaco">
+            <input id="site-cosmetico-novo" type="text" placeholder="exemplo.com" spellcheck="false" style="flex:1">
+            <button id="site-cosmetico-adicionar">Adicionar</button>
+          </div>
+          <div id="lista-cosmetico" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ REGRAS E SELETOR ============ -->
+    <section class="pagina" data-pagina="regras">
+      <section class="cartao">
+        <h2>Regras de ocultação criadas por você</h2>
+        <p class="descricao">Elementos ocultados com o seletor do Escudo. Edite o seletor, remova a regra ou adicione uma nova no formato <code>site##seletor</code>.</p>
+        <div id="regras-pessoais" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+        <div class="acoes margem">
+          <input id="regra-nova" type="text" placeholder="exemplo.com##.anuncio" spellcheck="false" style="flex:1">
+          <button id="regra-adicionar">Adicionar regra</button>
+          <button id="regra-salvar" class="primario">Salvar e aplicar</button>
+        </div>
+        <small id="regras-estado" style="display:block;margin-top:8px"></small>
+      </section>
+      <section class="cartao">
+        <h2>Filtros personalizados (avançado)</h2>
+        <p class="descricao">Uma regra ABP/AdGuard por linha: <code>||exemplo.com^</code> bloqueia, <code>@@||exemplo.com^</code> libera, <code>site.com##.anuncio</code> oculta. Linhas iniciadas com <code>!</code> são comentários.</p>
+        <textarea id="personalizadas" spellcheck="false" placeholder="||exemplo-anuncio.com^"></textarea>
+        <div class="acoes margem"><button id="salvar" class="primario">Salvar e aplicar</button><small id="estado-personalizadas"></small></div>
+      </section>
+    </section>
+
+    <!-- ============ LISTAS IMPORTADAS ============ -->
+    <section class="pagina" data-pagina="importadas">
+      <section class="cartao">
+        <h2>Importar listas extras</h2>
+        <p class="descricao">Além das listas automáticas, você pode adicionar suas próprias listas (hosts/Pi-hole, domínios por linha ou <code>||dominio.com^</code>). Arquivos locais ou URLs, um por linha.</p>
+        <div class="acoes espaco">
+          <input id="lista-nome" type="text" placeholder="Nome (opcional, para arquivo ou link)" style="flex:1;min-width:160px">
+          <input id="lista-arquivo" type="file" accept=".txt,text/plain" multiple>
+        </div>
+        <textarea id="lista-urls" rows="3" placeholder="https://exemplo.com/minha-lista.txt"></textarea>
+        <div class="acoes margem">
+          <button id="lista-buscar" class="primario">Importar links</button>
+          <button id="lista-exportar">Exportar listas</button>
+          <small id="lista-estado"></small>
+        </div>
+      </section>
+      <section class="cartao">
+        <h2>Suas listas importadas</h2>
+        <div id="lista-itens"><p class="vazio">Carregando…</p></div>
+      </section>
+    </section>
+
+    <!-- ============ REGRAS PADRÃO ============ -->
+    <section class="pagina" data-pagina="padrao">
+      <section class="cartao">
+        <h2>Listas embutidas no Escudo</h2>
+        <p class="descricao">Arquivos locais de complemento e fallback offline. As listas automáticas são gerenciadas na aba "Listas automáticas".</p>
+        <div id="padrao-listas"><p class="vazio">Carregando…</p></div>
+        <div class="acoes margem"><button id="padrao-restaurar">Restaurar regras padrão</button><small id="padrao-estado"></small></div>
+      </section>
+      <section class="cartao">
+        <h3>Ocultação padrão</h3>
+        <div class="acoes espaco"><input id="padrao-busca" type="text" placeholder="Buscar seletor CSS…" spellcheck="false" style="flex:1"></div>
+        <div id="padrao-cosmetico" class="lista-rolavel"><p class="vazio">Carregando…</p></div>
+      </section>
+    </section>
+
+    <!-- ============ BACKUP E DIAGNÓSTICO ============ -->
+    <section class="pagina" data-pagina="backup">
+      <div class="grade-2">
+        <section class="cartao">
+          <h2>Backup da configuração</h2>
+          <p class="descricao">Exporta suas exceções, regras personalizadas, listas importadas e preferências para um arquivo JSON.</p>
+          <div class="acoes">
+            <button id="backup-exportar" class="primario">Exportar configuração</button>
+            <button id="backup-importar">Importar configuração</button>
+            <input id="backup-arquivo" type="file" accept=".json,application/json" style="display:none">
+          </div>
+          <small id="backup-estado" style="display:block;margin-top:10px"></small>
+        </section>
+        <section class="cartao">
+          <h2>Diagnóstico</h2>
+          <p class="descricao">Informações sobre as fontes carregadas e regras ignoradas.</p>
+          <div id="diagnostico"><p class="vazio">Carregando…</p></div>
+        </section>
+      </div>
+    </section>
   </main>
-  <script src="filtros.js"></script>
-  <script src="transporte.js"></script>
-  <script src="options.js"></script>
+</div>
+<script src="filtros.js"></script>
+<script src="transporte.js"></script>
+<script src="options.js"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Escudo de bloqueio",
-  "version": "3.1.2",
-  "description": "Bloqueia anúncios, rastreadores e pop-unders: listas de filtros, listas importadas, seletor de elementos e lista por site.",
+  "version": "4.0.0",
+  "description": "Bloqueia anúncios, rastreadores e popups: listas curadas atualizadas automaticamente, Popup Blocker (strict), seletor de elementos e gestão avançada por site.",
   "icons": {
     "48": "icon.png"
   },
@@ -20,6 +20,7 @@
   "background": {
     "service_worker": "background.js"
   },
+  "electron_main": "electron/index.js",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",

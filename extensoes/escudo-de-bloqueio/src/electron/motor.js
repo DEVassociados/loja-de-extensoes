@@ -1,9 +1,9 @@
 'use strict';
-// Motor do Escudo: le listas no formato ABP (subconjunto) e decide bloqueios.
+// Motor do Escudo: interpreta listas no formato ABP (uBlock Origin, EasyList, AdGuard)
+// e decide bloqueios de rede, popups e ocultacao por CSS.
 // Funcoes puras, sem Electron, para teste. Regras com opcoes nao suportadas sao ignoradas
 // (prefere nao bloquear a bloquear por engano).
 
-// Tipos de recurso do formato ABP e o nome que o Electron entrega em onBeforeRequest.
 const TIPOS = new Set(['document', 'subdocument', 'script', 'image', 'stylesheet', 'xmlhttprequest',
   'media', 'font', 'object', 'ping', 'websocket', 'popup', 'other']);
 const TIPO_ELECTRON = {
@@ -11,9 +11,18 @@ const TIPO_ELECTRON = {
   stylesheet: 'stylesheet', xhr: 'xmlhttprequest', media: 'media', font: 'font',
   object: 'object', ping: 'ping', webSocket: 'websocket', other: 'other',
 };
-const OPCOES_IGNORADAS = new Set(['important', 'match-case', 'badfilter', 'collapse', 'generichide']);
-// Sufixos de dois niveis comuns (para achar o dominio registravel).
-const SUFIXOS_DUPLOS = new Set(['co.uk', 'com.br', 'net.br', 'org.br', 'gov.br', 'edu.br', 'co.jp', 'com.au']);
+const OPCOES_IGNORADAS = new Set([
+  'match-case', 'collapse', 'generichide', 'ghide', 'genericblock', 'elemhide', 'specifichide',
+  'inline-script', 'inline-font', 'csp', 'rewrite', 'empty', 'mp4', 'all',
+]);
+const ALIAS_TIPOS = {
+  frame: 'subdocument', doc: 'document', css: 'stylesheet',
+  xml: 'xmlhttprequest', popunder: 'popup',
+};
+const SUFIXOS_DUPLOS = new Set([
+  'co.uk', 'com.br', 'net.br', 'org.br', 'gov.br', 'edu.br', 'co.jp', 'com.au',
+  'com.mx', 'com.ar', 'co.il', 'co.in', 'com.cn', 'org.uk', 'ac.br',
+]);
 
 function hostDe(url) {
   try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
@@ -21,6 +30,7 @@ function hostDe(url) {
 
 // 'a.b.c.com' -> ['a.b.c.com', 'b.c.com', 'c.com', 'com'].
 function sufixos(host) {
+  if (!host) return [];
   const partes = host.split('.');
   const out = [];
   for (let i = 0; i < partes.length; i++) out.push(partes.slice(i).join('.'));
@@ -34,16 +44,14 @@ function dominioRegistravel(host) {
   return p.slice(-2).join('.');
 }
 
-// host e igual a dom ou e subdominio dele.
 function dentroDe(host, dom) {
-  return host === dom || host.endsWith('.' + dom);
+  return !!host && !!dom && (host === dom || host.endsWith('.' + dom));
 }
 
 function escaparRegex(t) {
   return t.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 }
 
-// Converte o padrao ABP para regex: * vira qualquer coisa, ^ vira separador.
 function paraRegex(p) {
   let out = '';
   for (const c of p) {
@@ -67,24 +75,44 @@ function parseRede(linha) {
     const i = s.lastIndexOf('$');
     if (i >= 0) { opcoes = s.slice(i + 1); s = s.slice(0, i); }
   }
+  // Divide opcoes respeitando regex literais dentro de $... (ex.: $removeparam=/.../)
+  const partesOpcoes = [];
+  if (opcoes) {
+    let atual = ''; let dentroRegex = false;
+    for (let i = 0; i < opcoes.length; i++) {
+      const c = opcoes[i];
+      if (c === '/') dentroRegex = !dentroRegex;
+      if (c === ',' && !dentroRegex) { partesOpcoes.push(atual); atual = ''; }
+      else atual += c;
+    }
+    partesOpcoes.push(atual);
+  }
   const regra = {
-    linha, excecao, host: null, regex: null,
-    terceiros: null, tipos: null, tiposNao: new Set(), dominios: null, dominiosNao: [],
+    linha, excecao, host: null, regex: null, importante: false, badfilter: false,
+    terceiros: null, tipos: null, tiposNao: new Set(), dominios: null, dominiosNao: [], denyallow: [],
   };
-  for (const bruta of opcoes ? opcoes.split(',') : []) {
+  for (const bruta of partesOpcoes) {
     const op = bruta.trim();
     if (!op || OPCOES_IGNORADAS.has(op)) continue;
-    if (op === 'third-party') regra.terceiros = true;
-    else if (op === '~third-party') regra.terceiros = false;
+    if (op === 'important') regra.importante = true;
+    else if (op === 'badfilter') regra.badfilter = true;
+    else if (op === 'third-party' || op === '3p') regra.terceiros = true;
+    else if (op === '~third-party' || op === '~3p') regra.terceiros = false;
+    else if (op === 'first-party' || op === '1p') regra.terceiros = false;
+    else if (op === '~first-party' || op === '~1p') regra.terceiros = true;
     else if (op.startsWith('domain=')) {
       for (const d of op.slice(7).split('|')) {
         if (!d) continue;
         if (d[0] === '~') regra.dominiosNao.push(d.slice(1).toLowerCase());
         else (regra.dominios ||= []).push(d.toLowerCase());
       }
-    } else if (op[0] === '~' && TIPOS.has(op.slice(1))) regra.tiposNao.add(op.slice(1));
-    else if (TIPOS.has(op)) (regra.tipos ||= new Set()).add(op);
-    else return null; // opcao nao suportada (redirect, csp, removeparam...): ignora a regra
+    } else if (op.startsWith('denyallow=')) {
+      for (const d of op.slice(10).split('|')) if (d) regra.denyallow.push(d.toLowerCase());
+    } else if (op[0] === '~' && TIPOS.has(ALIAS_TIPOS[op.slice(1)] || op.slice(1))) {
+      regra.tiposNao.add(ALIAS_TIPOS[op.slice(1)] || op.slice(1));
+    } else if (TIPOS.has(ALIAS_TIPOS[op] || op)) {
+      (regra.tipos ||= new Set()).add(ALIAS_TIPOS[op] || op);
+    } else return null; // opcao nao suportada (redirect, csp, removeparam...): ignora a regra
   }
   if (literalRegex) {
     try { regra.regex = new RegExp(s.slice(1, -1), 'i'); } catch { return null; }
@@ -111,21 +139,45 @@ function parseRede(linha) {
   return regra;
 }
 
+function chaveBadfilter(linha) {
+  return String(linha || '').trim().replace(/,?\$?badfilter,?/gi, '').replace(/\$\s*$/, '').toLowerCase();
+}
+
 // Indice: regras com dominio (||host) ficam num Map por host; o resto fica numa lista geral.
-function construirIndice(linhas) {
-  const idx = { hosts: new Map(), genericas: [], excecoesHosts: new Map(), excecoesGenericas: [], total: 0 };
+function construirIndice(linhas, opcoes = {}) {
+  const maxRegras = opcoes.maxRegras || 90000;
+  const maxGenericas = opcoes.maxGenericas || 8000;
+  const idx = {
+    hosts: new Map(), genericas: [], excecoesHosts: new Map(), excecoesGenericas: [],
+    total: 0, ignoradas: 0, cortadas: 0,
+  };
+  const vistas = new Set();
+  const parseadas = [];
+  const ruins = new Set();
   for (const linha of linhas) {
-    const r = parseRede(linha);
-    if (!r) continue;
-    idx.total++;
-    if (r.host) {
+    const t = String(linha || '').trim();
+    if (!t || t[0] === '!' || t[0] === '[') continue;
+    if (vistas.has(t)) continue;
+    vistas.add(t);
+    const r = parseRede(t);
+    if (!r) { idx.ignoradas++; continue; }
+    if (r.badfilter) { ruins.add(chaveBadfilter(t)); continue; }
+    parseadas.push({ t, r });
+  }
+  for (const { t, r } of parseadas) {
+    if (ruins.has(chaveBadfilter(t)) || idx.total >= maxRegras) { idx.cortadas++; continue; }
+    const genericas = !r.host;
+    if (genericas) {
+      const alvo = r.excecao ? idx.excecoesGenericas : idx.genericas;
+      if (alvo.length >= maxGenericas) { idx.cortadas++; continue; }
+      alvo.push(r);
+    } else {
       const mapa = r.excecao ? idx.excecoesHosts : idx.hosts;
       const lista = mapa.get(r.host) || [];
       lista.push(r);
       mapa.set(r.host, lista);
-    } else {
-      (r.excecao ? idx.excecoesGenericas : idx.genericas).push(r);
     }
+    idx.total++;
   }
   return idx;
 }
@@ -133,6 +185,7 @@ function construirIndice(linhas) {
 function casa(r, ctx) {
   if (r.tipos && !r.tipos.has(ctx.tipo)) return false;
   if (r.tiposNao.has(ctx.tipo)) return false;
+  if (r.denyallow.length && r.denyallow.some((d) => dentroDe(ctx.host, d))) return false;
   const terceiro = !!ctx.hostPagina && dominioRegistravel(ctx.host) !== dominioRegistravel(ctx.hostPagina);
   if (r.terceiros === true && !terceiro) return false;
   if (r.terceiros === false && terceiro) return false;
@@ -141,11 +194,11 @@ function casa(r, ctx) {
   return r.regex.test(ctx.url);
 }
 
-// Decide sobre uma requisicao. Excecao (@@) vence bloqueio.
-// Devolve { acao: 'bloquear' | 'permitir', regra } ou null (nada casou).
+// Decide sobre uma requisicao. Excecao (@@) vence bloqueio, salvo $important.
+// Devolve { acao: 'bloquear' | 'permitir', regra, importante } ou null.
 function decidir(idx, { url, tipo = 'other', paginaUrl = '' }) {
   const host = hostDe(url);
-  if (!host) return null;
+  if (!host || !idx) return null;
   const ctx = { url, tipo, host, hostPagina: hostDe(paginaUrl) };
   const achar = (mapa, genericas) => {
     for (const h of sufixos(host)) {
@@ -158,37 +211,53 @@ function decidir(idx, { url, tipo = 'other', paginaUrl = '' }) {
   const bloq = achar(idx.hosts, idx.genericas);
   if (!bloq) return null;
   const exc = achar(idx.excecoesHosts, idx.excecoesGenericas);
-  return exc ? { acao: 'permitir', regra: exc.linha } : { acao: 'bloquear', regra: bloq.linha };
+  if (exc && (!bloq.importante || exc.importante)) {
+    return { acao: 'permitir', regra: exc.linha };
+  }
+  return { acao: 'bloquear', regra: bloq.linha, importante: !!bloq.importante };
 }
 
 // ---- Cosmetica: ocultar elementos com CSS (display:none).
 function parseCosmetico(linha) {
-  const i = linha.indexOf('##');
-  if (i < 0 || linha.includes('#@#') || linha.includes('#?#') || linha.includes('#$#')) return null;
-  const sel = linha.slice(i + 2).trim();
-  // Scriptlets (+js) e seletores estendidos nao sao suportados nesta versao.
+  const neg = linha.includes('#@#');
+  const i = neg ? linha.indexOf('#@#') : linha.indexOf('##');
+  if (i < 0 || linha.includes('#?#') || linha.includes('#$#')) return null;
+  const sel = linha.slice(i + (neg ? 3 : 2)).trim();
   if (!sel || sel[0] === '+' || sel[0] === '^' || sel.includes(':-abp-')) return null;
   const dom = linha.slice(0, i);
   const todos = dom ? dom.split(',').filter(Boolean) : [];
   return {
-    sel,
-    dominios: todos.filter((d) => d[0] !== '~').map((d) => d.toLowerCase()),
-    excluidos: todos.filter((d) => d[0] === '~').map((d) => d.slice(1).toLowerCase()),
+    sel, neg,
+    dominios: todos.filter((d) => d[0] !== '~').map((d) => d.toLowerCase().trim()),
+    excluidos: todos.filter((d) => d[0] === '~').map((d) => d.slice(1).toLowerCase().trim()),
   };
 }
 
-function construirCosmetico(linhas) {
-  const cos = { genericos: [], porDominio: new Map() };
+// soDominio:true ignora seletores genericos de listas externas (evita CSS enorme e quebras).
+function construirCosmetico(linhas, opcoes = {}) {
+  const soDominio = !!opcoes.soDominio;
+  const maxSels = opcoes.maxSels || 25000;
+  const cos = { genericos: [], incluir: new Map(), excecoes: [], total: 0 };
   for (const linha of linhas) {
-    const c = parseCosmetico(linha);
+    const c = parseCosmetico(String(linha || '').trim());
     if (!c) continue;
+    if (cos.total >= maxSels) break;
+    if (c.neg) {
+      cos.excecoes.push({ sel: c.sel, dominios: c.dominios, excluidos: c.excluidos });
+      cos.total++;
+      continue;
+    }
     if (c.dominios.length === 0) {
+      if (soDominio) continue;
       cos.genericos.push({ sel: c.sel, excluidos: c.excluidos });
+      cos.total++;
     } else {
       for (const d of c.dominios) {
-        const lista = cos.porDominio.get(d) || [];
-        lista.push(c.sel);
-        cos.porDominio.set(d, lista);
+        if (!d || d.includes('*')) continue;
+        const lista = cos.incluir.get(d) || [];
+        lista.push({ sel: c.sel, excluidos: c.excluidos });
+        cos.incluir.set(d, lista);
+        cos.total++;
       }
     }
   }
@@ -197,21 +266,29 @@ function construirCosmetico(linhas) {
 
 // CSS que oculta os elementos desta pagina (generico + por dominio, subdominios incluidos).
 function cssPara(cos, host) {
-  if (!host) return '';
-  const sels = new Set();
-  for (const g of cos.genericos) {
-    if (!g.excluidos.some((d) => dentroDe(host, d))) sels.add(g.sel);
+  if (!host || !cos) return '';
+  const sufs = sufixos(host);
+  const libs = [];
+  for (const g of cos.genericos || []) {
+    if (!g.excluidos.some((d) => dentroDe(host, d))) libs.push(g.sel);
   }
-  for (const h of sufixos(host)) {
-    const lista = cos.porDominio.get(h);
-    if (lista) for (const s of lista) sels.add(s);
+  for (const h of sufs) {
+    const lista = cos.incluir && cos.incluir.get(h);
+    if (lista) for (const g of lista) {
+      if (!g.excluidos.some((d) => dentroDe(host, d))) libs.push(g.sel);
+    }
   }
-  // Um seletor invalido so afeta a propria regra (cada um vira uma regra separada).
-  return [...sels].map((s) => `${s}{display:none!important}`).join('\n');
+  const incluidos = new Set(libs);
+  for (const e of cos.excecoes || []) {
+    if (e.dominios.length) {
+      if (!e.dominios.some((d) => sufs.includes(d))) continue;
+    }
+    if (e.excluidos.some((d) => dentroDe(host, d))) continue;
+    incluidos.delete(e.sel);
+  }
+  return [...incluidos].map((s) => `${s}{display:none!important}`).join('\n');
 }
 
-
-// Lista de dominios (formato hosts / Pi-hole, ou "||dominio^"). Devolve so os dominios unicos.
 const HOST_LISTA = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 function analisarHosts(texto) {
   const set = new Set();

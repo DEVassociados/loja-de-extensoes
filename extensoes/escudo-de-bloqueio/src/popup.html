@@ -1,29 +1,73 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="popup-html">
 <head><meta charset="utf-8"><title>Escudo de bloqueio</title><link rel="stylesheet" href="estilo.css"></head>
 <body class="popup">
-  <header>
-    <span class="marca" aria-hidden="true"></span>
-    <div><strong>Escudo de bloqueio</strong><small id="host">…</small></div>
+  <header class="pop-topo">
+    <span class="logo" aria-hidden="true">🛡</span>
+    <div class="pop-titulo">
+      <strong>Escudo de bloqueio</strong>
+      <small id="status-escudo">Carregando…</small>
+    </div>
+    <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
   </header>
-  <p id="situacao" class="situacao">Carregando…</p>
-  <section class="cartao">
-    <div class="linha">
-      <div><strong>Escudo ativo</strong><small>Liga ou desliga tudo</small></div>
-      <button id="ativo" class="chave" role="switch" aria-checked="false" aria-label="Escudo ativo"><span></span></button>
-    </div>
-    <div class="linha">
-      <div><strong>Bloquear anúncios</strong><small>Pedidos de anúncios e rastreadores neste site</small></div>
-      <button id="rede" class="chave" role="switch" aria-checked="false" aria-label="Bloquear anúncios neste site"><span></span></button>
-    </div>
-    <div class="linha">
-      <div><strong>Ocultar elementos</strong><small>Esconde anúncios visíveis neste site</small></div>
+
+  <div class="pop-kpis">
+    <div class="pop-kpi"><strong id="mini-regras">…</strong><small>regras ativas</small></div>
+    <div class="pop-kpi"><strong id="mini-paginas">…</strong><small>nesta aba</small></div>
+    <div class="pop-kpi"><strong id="mini-popups">…</strong><small>popups bloqueados</small></div>
+  </div>
+
+  <div class="pop-secao">
+    <span>Neste site</span>
+    <small id="host">…</small>
+  </div>
+  <p id="situacao" class="pop-situacao">Carregando…</p>
+
+  <ul class="pop-lista">
+    <li class="pop-item">
+      <span class="pop-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>
+      </span>
+      <div class="pop-texto"><strong>Desativar o Escudo neste site</strong><small>Libera anúncios e rastreadores aqui</small></div>
+      <button id="rede" class="chave" role="switch" aria-checked="false" aria-label="Bloquear neste site"><span></span></button>
+    </li>
+    <li class="pop-item">
+      <span class="pop-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6-.4.7-1.1 1.6-2 2.5M6.6 6.7C4.3 8.2 2.8 10.2 2.5 12c1 1.5 4.5 6 9.5 6 1.6 0 3-.5 4.2-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </span>
+      <div class="pop-texto"><strong>Pausar ocultação de elementos</strong><small>Não esconde anúncios visíveis neste site</small></div>
       <button id="cosmetico" class="chave" role="switch" aria-checked="false" aria-label="Ocultar elementos neste site"><span></span></button>
-    </div>
-  </section>
-  <button id="picker" class="secundario" style="width:100%">Selecionar elemento para ocultar</button>
-  <p class="nota">Mudanças em ocultação só valem ao recarregar a página.</p>
-  <a class="link" href="#" id="abrir-config">Configurações</a>
+    </li>
+  </ul>
+
+  <div class="pop-acoes">
+    <button id="picker" class="pop-botao">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      <span>Ocultar um elemento desta página</span>
+    </button>
+    <button id="editar" class="pop-botao">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+      <span>Editar regras de ocultação</span>
+    </button>
+  </div>
+
+  <div class="pop-secao">
+    <span>Popup Blocker</span>
+    <small id="popup-modo-label">…</small>
+  </div>
+  <div class="pop-segmentos" id="popup-modo" role="radiogroup" aria-label="Modo do Popup Blocker">
+    <button data-modo="strict" role="radio" aria-checked="false">Avisar sempre</button>
+    <button data-modo="auto" role="radio" aria-checked="false">Inteligente</button>
+    <button data-modo="desligado" role="radio" aria-checked="false">Desligado</button>
+  </div>
+
+  <footer class="pop-rodape">
+    <button id="abrir-config" class="pop-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Configurações do Escudo
+    </button>
+  </footer>
+
   <script src="transporte.js"></script>
   <script src="popup.js"></script>
 </body>

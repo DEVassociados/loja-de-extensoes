@@ -1,46 +1,28 @@
-Escudo de bloqueio 2.0.0 (Chrome, Edge e Brave)
-===============================================
+Escudo de bloqueio 3.2.1 (independente)
 
-O que faz
-- Bloqueia anuncios e rastreadores com 1.589 regras extraidas de listas de filtros abertas.
-- Oculta anuncios visiveis na pagina (110 seletores de base).
-- Bloqueio desativado por site, pelo popup. A lista de sites fica nas configuracoes.
-- Filtros personalizados (formato ABP), aplicados ao clicar em "Salvar e aplicar".
-- Escudo ligado/desligado pelas configuracoes.
-- YouTube: remove blocos de anuncio das respostas do player (melhor esforco).
+Esta pasta é a extensão completa. Ela não depende de nenhum arquivo do navegador
+e pode ser atualizada sozinha, sem recompilar o Contas Web Navegador.
 
-Como instalar
-1. Extraia este .zip em uma pasta.
-2. Abra chrome://extensions (Edge: edge://extensions).
-3. Ative "Modo do desenvolvedor" e clique em "Carregar sem compactação".
-4. Escolha a pasta extraida.
-Observacao: o Chrome nao instala um .zip direto; ele exige a pasta extraida
-(ou um pacote assinado pela Chrome Web Store).
+Funciona em:
+- Contas Web Navegador (versão com suporte a plugins de extensões). O navegador
+  encontra o motor pelo campo "electron_main" do manifest.json e o carrega
+  automaticamente. Não há nada a configurar no navegador.
+- Chrome e Edge (pelo painel de extensões, modo desenvolvedor ou pela loja).
 
-Limites conhecidos
-- Este pacote roda em navegadores com extensoes MV3 e declarativeNetRequest (Chrome, Edge, Brave).
-  Nao roda no navegador Electron do projeto: ele nao implementa essa API.
-- Ocultacao de elementos: mudancas no popup valem ao recarregar a pagina.
-- Contador de bloqueios usa a API do Chrome e mostra o que foi bloqueado na aba.
-- Anuncios de video do YouTube dependem da estrutura atual do player; podem voltar quando o YouTube mudar.
-- Regras de listas de filtros que dependem de scripts ou reescrita de resposta nao sao aplicadas.
-- Listas nao sao atualizadas sozinhas: para atualizar, substitua regras/anuncios.json.
+Estrutura:
+- manifest.json   versão, permissões, regras de rede e campo "electron_main".
+- background.js   service worker (Chrome/Edge): regras dinâmicas e listas.
+- popup.html/js   painel rápido: site atual, interruptor geral, popup blocker.
+- options.html/js painel de configurações (listas, regras por site, testes).
+- transporte.js   escolhe o caminho de comunicação (motor do navegador ou
+                  service worker do Chrome/Edge).
+- electron/       motor para o navegador: bloqueio de rede, avisos de popup,
+                  listas automáticas e ponte com as páginas da extensão.
+                  Exporta criarPlugin(), que o navegador chama ao iniciar.
+- electron/listas/  listas de filtros embutidas (atualizadas automaticamente).
+- regras/         regras declarativas do Chrome/Edge (declarativeNetRequest).
+- picker.js       seletor de elementos (usado pelo popup e pelo motor).
+- conteudo-*.js   scripts de página (pop-under, cosmético e YouTube).
 
-Testes
-- testes/teste.js valida as regras, o analisador e o servico com um chrome simulado.
-  Rode: node testes/teste.js
-
-Versão 2.3.1
-- Configurações: editar, remover e adicionar regras de ocultação criadas pelo seletor.
-- Configurações: ligar/desligar listas padrão de bloqueio e seletores padrão de ocultação, com busca e "Restaurar padrões".
-- Configurações: importar listas por link também no Contas Web (o download é feito pelo navegador).
-- Configurações: corrigido o carregamento inicial (os dados não apareciam ao abrir a página).
-- Nas regras padrão, o Contas Web usa os arquivos de listas do próprio navegador. O Chrome mantém o comportamento anterior.
-
-Plug-in no Contas Web
-- O motor do Escudo para o Contas Web fica dentro desta extensão, na pasta electron/ (listas, seletor e motor).
-- Basta instalar a extensão no Contas Web: o Escudo passa a funcionar sem arquivos extras no navegador.
-- Após instalar, reinicie o navegador para o Escudo começar a bloquear em todas as abas.
-
-Versão 2.3.2
-- Motor do Contas Web: regras $popup das listas agora valem para popups e abas novas (antes eram ignoradas). Novo metodo bloquearPopup().
+Atualizações: troque os arquivos desta pasta (ou gere um novo ZIP) e reinicie o
+navegador. Nenhuma alteração no navegador é necessária.

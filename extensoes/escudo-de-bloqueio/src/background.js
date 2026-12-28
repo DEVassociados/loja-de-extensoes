@@ -3,7 +3,12 @@
 importScripts('filtros.js');
 
 const BASE_ID_DINAMICA = 1000000;
-const PADRAO = { ativo: true, redeOff: [], cosmeticoOff: [], personalizadas: '', personais: [], listas: [] };
+const PADRAO = {
+  ativo: true, redeOff: [], cosmeticoOff: [], personalizadas: '', personais: [], listas: [],
+  bloqueios: 0, eventos: [],
+  autoAtivo: true, autoIntervaloHoras: 6, autoPerfil: 'equilibrado', autoListasOff: [], autoUltima: 0,
+  popupModo: 'strict', popupPermitidos: [], popupBloqueados: [], popupsBloqueados: 0, popupsPermitidos: 0,
+};
 // Limite do Chrome para regras dinamicas. As listas usam o que sobrar depois das regras do usuario.
 const LIMITE_DINAMICAS = 30000;
 const LIMITE_IMPORTACAO = 300000;
@@ -92,7 +97,103 @@ async function tratar(nome, a) {
     case 'estado': {
       const s = await estado();
       return { ativo: s.ativo, sitesDesativados: s.redeOff, sitesSemCosmetico: s.cosmeticoOff, listas: s.listas,
-        personalizadas: FILTROS.analisar(s.personalizadas).bloqueio.length };
+        personalizadas: FILTROS.analisar(s.personalizadas).bloqueio.length, regras: 0, fontes: 3, totalBloqueios: s.bloqueios || 0,
+        auto: { ativo: s.autoAtivo, intervaloHoras: s.autoIntervaloHoras, perfil: s.autoPerfil,
+          desativadas: s.autoListasOff, ultimaAtualizacao: s.autoUltima, listas: [] },
+        popup: { modo: s.popupModo, permitidos: s.popupPermitidos, bloqueados: s.popupBloqueados,
+          bloqueadosTotal: s.popupsBloqueados, permitidosTotal: s.popupsPermitidos, eventos: s.eventos || [] },
+      };
+    }
+    case 'estatisticas': {
+      const s = await estado();
+      let regrasAtivas = 0;
+      try { regrasAtivas = (await chrome.declarativeNetRequest.getDynamicRules()).length; } catch {}
+      return { regrasAtivas, regrasIgnoradas: FILTROS.analisar(s.personalizadas).ignoradas,
+        fontes: ['regras/anuncios.json', 'regras/popunder.json', 'regras/essenciais.json', 'dinamicas'],
+        totalBloqueios: s.bloqueios || 0, popupsBloqueados: s.popupsBloqueados || 0,
+        popupsPermitidos: s.popupsPermitidos || 0, sitesDesativados: s.redeOff.length,
+        listasImportadas: s.listas.length, eventos: s.eventos || [] };
+    }
+    case 'aba': {
+      try {
+        const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+        return t ? { url: t.url || '', id: t.id } : null;
+      } catch { return null; }
+    }
+    case 'testarUrl': {
+      const analise = FILTROS.analisar((await estado()).personalizadas);
+      const u = String(a.url || '');
+      const bloq = analise.bloqueio.find((c) => c.urlFilter && u.toLowerCase().includes(c.urlFilter.replace(/^\|\||\^$/g, '')));
+      const exc = analise.excecao.find((c) => c.urlFilter && u.toLowerCase().includes(c.urlFilter.replace(/^\|\||\^$/g, '')));
+      if (exc) return { decisao: 'permitir', regra: '@@' + exc.urlFilter };
+      if (bloq) return { decisao: 'bloquear', regra: bloq.urlFilter };
+      return { decisao: 'nao-bloqueado', regra: '', origem: '' };
+    }
+    case 'auto.estado': {
+      const s = await estado();
+      return { ativo: s.autoAtivo, intervaloHoras: s.autoIntervaloHoras, perfil: s.autoPerfil,
+        desativadas: s.autoListasOff, ultimaAtualizacao: s.autoUltima,
+        listas: [], perfis: { equilibrado: { nome: 'Equilibrado (recomendado)', descricao: 'No Chrome/Edge as listas vêm do pacote da extensão.' } } };
+    }
+    case 'auto.configurar': {
+      const s = await estado();
+      await chrome.storage.local.set({
+        autoAtivo: a.ativo !== undefined ? !!a.ativo : s.autoAtivo,
+        autoIntervaloHoras: a.intervaloHoras ? Number(a.intervaloHoras) : s.autoIntervaloHoras,
+        autoPerfil: a.perfil || s.autoPerfil,
+      });
+      return tratar('auto.estado', {});
+    }
+    case 'auto.listaAtiva': {
+      const s = await estado();
+      const off = new Set(s.autoListasOff);
+      a.ativa ? off.delete(String(a.id)) : off.add(String(a.id));
+      await chrome.storage.local.set({ autoListasOff: [...off] });
+      return tratar('auto.estado', {});
+    }
+    case 'auto.atualizar':
+      return { ok: 0, falhas: 0, mudou: 0, ignorado: true,
+        motivo: 'No Chrome/Edge as listas são as do pacote; a atualização automática ocorre no Contas Web Navegador.' };
+    case 'auto.restaurar': {
+      await chrome.storage.local.set({ autoAtivo: true, autoIntervaloHoras: 6, autoPerfil: 'equilibrado', autoListasOff: [] });
+      return tratar('auto.estado', {});
+    }
+    case 'auto.limparCache': return tratar('auto.estado', {});
+    case 'popup.estado': {
+      const s = await estado();
+      return { modo: s.popupModo, permitidos: s.popupPermitidos, bloqueados: s.popupBloqueados,
+        bloqueadosTotal: s.popupsBloqueados, permitidosTotal: s.popupsPermitidos, eventos: s.eventos || [] };
+    }
+    case 'popup.configurar': {
+      const modo = typeof a === 'string' ? a : (a.modo || 'strict');
+      if (['strict', 'auto', 'desligado'].includes(modo)) await chrome.storage.local.set({ popupModo: modo });
+      return tratar('popup.estado', {});
+    }
+    case 'popup.site': {
+      const s = await estado();
+      const d = String(a.dominio || '').toLowerCase().replace(/^www\./, '').trim();
+      if (!d || !SITE.test(d)) throw new Error('Domínio inválido.');
+      let permitidos = s.popupPermitidos.filter((x) => x !== d);
+      let bloqueados = s.popupBloqueados.filter((x) => x !== d);
+      if (a.acao === 'permitir') permitidos.push(d);
+      else if (a.acao === 'bloquear') bloqueados.push(d);
+      await chrome.storage.local.set({ popupPermitidos: permitidos, popupBloqueados: bloqueados });
+      return tratar('popup.estado', {});
+    }
+    case 'configuracao.exportar': {
+      const s = await estado();
+      const { personais, ...exportavel } = s;
+      return { json: JSON.stringify({ versao: 3, ...exportavel }, null, 2) };
+    }
+    case 'configuracao.importar': {
+      const j = JSON.parse(typeof a.json === 'string' ? a.json : (a.json && JSON.stringify(a.json)) || '');
+      if (!j || typeof j !== 'object') throw new Error('Arquivo de configuração inválido.');
+      const permitidas = Object.keys(PADRAO);
+      const limpo = {};
+      for (const k of permitidas) if (j[k] !== undefined) limpo[k] = j[k];
+      await chrome.storage.local.set(limpo);
+      await reaplicar();
+      return { ok: true };
     }
     case 'pagina': {
       const s = await estado();
