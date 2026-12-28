@@ -5,12 +5,12 @@
     "descricao": "Bloqueia anúncios, rastreadores e pop-unders, com filtros personalizados, seletor de elementos e lista por site.",
     "descricaoLonga": "Bloqueia anúncios, rastreadores e pop-unders em todas as abas.\n\n• Listas de bloqueio prontas, com ligar e desligar\n• Filtros personalizados (formato ABP)\n• Seletor de elementos para ocultar o que você não quer ver\n• Lista de sites com bloqueio desativado\n• Ajuste fino no YouTube (remove blocos de anúncio no player)",
     "categoria": "Privacidade",
-    "versao": "2.3.4",
+    "versao": "2.4.0",
     "publicador": "DEVassociados",
     "idLoja": "",
     "loja": "",
-    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/escudo-de-bloqueio-v2.3.4/escudo-de-bloqueio-2.3.4.zip",
-    "sha256": "1c216a281a24bdd124aec9cb076f9502e3f3439515aa3277b13b42c9c81064ec"
+    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/escudo-de-bloqueio-v2.4.0/escudo-de-bloqueio-2.4.0.zip",
+    "sha256": "c000020acb4680e977e41606cdd8894b075e0ae7c99946d787eae284d3655acc"
   },
   {
     "id": "limpeza-de-dados",
