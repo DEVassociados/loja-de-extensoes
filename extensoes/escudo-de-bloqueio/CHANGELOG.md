@@ -1,4 +1,7 @@
 
+## 3.2.1
+- Versão corrigida (era 4.0.0).
+
 ## 3.1.2
 - Sem descrição.
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Escudo de bloqueio",
-  "version": "4.0.0",
+  "version": "3.2.1",
   "description": "Bloqueia anúncios, rastreadores e popups: listas curadas atualizadas automaticamente, Popup Blocker (strict), seletor de elementos e gestão avançada por site.",
   "icons": {
     "48": "icon.png"
