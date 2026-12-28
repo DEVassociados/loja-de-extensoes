@@ -234,7 +234,7 @@ function renderizarCosmeticoPadrao() {
 
 async function carregarPadrao(mostrarEstado = true) {
   if (!ESCUDO.contasWeb) {
-    $('padrao-listas').innerHTML = '<p class="vazio">Disponível no Contas Web. No Chrome, as regras padrão vêm do pacote da extensão.</p>';
+    $('padrao-listas').innerHTML = '<p class="vazio">As regras padrão são as incluídas na própria extensão. As listas públicas (uBlock, AdGuard, EasyList) aparecem na seção Listas de bloqueio.</p>';
     $('padrao-cosmetico').innerHTML = '';
     $('padrao-estado').textContent = '';
     return;

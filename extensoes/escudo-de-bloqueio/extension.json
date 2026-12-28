@@ -2,7 +2,7 @@
   "id": "escudo-de-bloqueio",
   "nome": "Escudo de bloqueio",
   "descricao": "Bloqueia anúncios, rastreadores e pop-unders, com filtros personalizados, seletor de elementos e lista por site.",
-  "versao": "2.3.4",
+  "versao": "2.4.0",
   "publicador": "DEVassociados",
   "excluir": [
     "testes"

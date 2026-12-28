@@ -80,9 +80,46 @@
       <button id="salvar" class="primario">Salvar e aplicar</button>
       <small id="estado-personalizadas"></small>
     </div>
+
+    <h2>Listas de bloqueio</h2>
+    <p class="sub">Listas públicas (uBlock Origin, AdGuard, EasyList) baixadas e atualizadas sozinhas, a cada 6 horas.
+      Ligue ou desligue cada uma. Não precisa adicionar nada à mão.</p>
+    <section class="cartao">
+      <div class="acoes" style="margin:10px 0 6px;justify-content:space-between">
+        <small id="listas-resumo">Carregando…</small>
+        <button id="listas-atualizar" class="secundario">Atualizar agora</button>
+      </div>
+      <div id="listas-itens"><p class="vazio">Carregando…</p></div>
+    </section>
+
+    <h2>Popups e abas novas</h2>
+    <p class="sub">Quando um site tenta abrir uma aba ou popup, o navegador pergunta. Aqui você define o padrão
+      de cada site. <strong>Perguntar</strong> pergunta sempre; <strong>Permitir</strong> abre sem perguntar;
+      <strong>Bloquear</strong> nunca abre.</p>
+    <section class="cartao">
+      <div class="linha">
+        <div><strong>Modo de popups</strong><small>Perguntar em todo popup de terceiro, ou bloquear em silêncio o que está nas listas.</small></div>
+        <select id="popups-modo" aria-label="Modo de popups">
+          <option value="perguntar">Perguntar</option>
+          <option value="silencioso">Silencioso (listas bloqueiam)</option>
+        </select>
+      </div>
+    </section>
+    <section class="cartao" style="margin-top:8px">
+      <div class="acoes" style="margin:10px 0 6px">
+        <input id="popup-site" type="text" placeholder="exemplo.com" spellcheck="false" style="flex:1">
+        <select id="popup-acao" aria-label="Ação">
+          <option value="permitir">Permitir</option>
+          <option value="bloquear">Bloquear</option>
+        </select>
+        <button id="popup-adicionar" class="secundario">Adicionar</button>
+      </div>
+      <div id="popups-itens"><p class="vazio">Carregando…</p></div>
+    </section>
   </main>
   <script src="filtros.js"></script>
   <script src="transporte.js"></script>
   <script src="options.js"></script>
+  <script src="opcoes-novas.js"></script>
 </body>
 </html>
