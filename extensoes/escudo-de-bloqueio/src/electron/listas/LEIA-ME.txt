@@ -1,0 +1,7 @@
+Listas do Escudo de bloqueio
+============================
+Filtros do uBlock Origin 1.76.4 (filters.min.txt, unbreak.min.txt, quick-fixes.min.txt)
+e regras de YouTube (regras-youtube.txt). Origem: https://github.com/gorhill/uBlock
+Licenca: GPLv3 (ver https://github.com/gorhill/uBlock/blob/master/LICENSE.txt).
+Estas listas sao usadas sem modificacao. O motor do Escudo aplica bloqueio de pedidos e
+ocultacao por CSS; regras $redirect e scriptlets (##+js) nao sao aplicadas por ele.

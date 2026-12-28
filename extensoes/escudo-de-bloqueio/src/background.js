@@ -1,6 +1,6 @@
 // Servico da extensao: aplica as regras (estaticas das listas + personalizadas + excecoes por site)
 // e responde a interface (popup e configuracoes) pela mensagem "escudo".
-importScripts('filtros.js', 'remotas.js', 'popups-bg.js');
+importScripts('filtros.js');
 
 const BASE_ID_DINAMICA = 1000000;
 const PADRAO = { ativo: true, redeOff: [], cosmeticoOff: [], personalizadas: '', personais: [], listas: [] };
@@ -22,7 +22,6 @@ async function reaplicar() {
   const analise = FILTROS.analisar(s.personalizadas);
   let listasAplicadas = 0;
   let listasTotal = 0;
-  const LIMITE_REMOTAS = LIMITE_DINAMICAS - 1000;
 
   if (s.ativo) {
     // Site com bloqueio desativado: todas as requisicoes dentro da pagina dele sao permitidas.
@@ -37,16 +36,6 @@ async function reaplicar() {
     for (const cond of analise.excecao) {
       if (regras.length >= 29000) break;
       regras.push({ id: id++, priority: 4, action: { type: 'allow' }, condition: cond });
-    }
-    // Listas publicas (uBlock, AdGuard, EasyList): excecoes e bloqueios, no que sobrar do limite.
-    const rem = await condicoesRemotas();
-    for (const cond of rem.excecao) {
-      if (regras.length >= LIMITE_REMOTAS) break;
-      regras.push({ id: id++, priority: 4, action: { type: 'allow' }, condition: cond });
-    }
-    for (const cond of rem.bloqueio) {
-      if (regras.length >= LIMITE_REMOTAS) break;
-      regras.push({ id: id++, priority: 1, action: { type: 'block' }, condition: cond });
     }
     // Listas importadas: uma regra por dominio, no que sobrar do limite do Chrome.
     const disponivel = Math.max(0, LIMITE_DINAMICAS - regras.length);
@@ -176,24 +165,6 @@ async function tratar(nome, a) {
       await reaplicar();
       return { ok: true, sel, host };
     }
-    case 'listas.remotas':
-      return remotasResumo();
-    case 'listas.atualizar': {
-      const r = await atualizarRemotas({ forcar: true });
-      await reaplicar();
-      return r;
-    }
-    case 'listas.ativar': {
-      await remotasDefinirAtiva(String(a.id), !!a.ativa);
-      const r = await reaplicar();
-      return { ok: true, regras: r.regras };
-    }
-    case 'popups.listar':
-      return popupsListar();
-    case 'popups.definir':
-      return popupsDefinir(String(a.site), String(a.acao));
-    case 'popups.modo':
-      return popupsDefinirModo(String(a.modo));
     case 'personalizadas.ler':
       return { texto: (await estado()).personalizadas };
     case 'personalizadas.salvar': {
@@ -225,27 +196,5 @@ chrome.runtime.onMessage.addListener((msg, sender, responder) => {
   return true;
 });
 
-// Listas publicas: agenda a atualizacao (a cada 6 h) e baixa agora ao instalar.
-function agendarRemotas() {
-  chrome.alarms.create('listas-remotas', { delayInMinutes: 1, periodInMinutes: REMOTAS_INTERVALO_MIN });
-}
-chrome.alarms.onAlarm.addListener(async (alarme) => {
-  if (alarme.name !== 'listas-remotas') return;
-  await atualizarRemotas();
-  await reaplicar();
-});
-chrome.runtime.onInstalled.addListener(() => {
-  reaplicar();
-  agendarRemotas();
-  atualizarRemotas().then(() => reaplicar());
-});
-chrome.runtime.onStartup.addListener(() => { reaplicar(); agendarRemotas(); });
-
-// Resposta da janela de aviso de popup (abrir, sempre permitir ou bloquear).
-chrome.runtime.onMessage.addListener((msg, sender, responder) => {
-  if (!msg || msg.tipo !== 'popup-resposta') return false;
-  popupResposta(String(msg.id), String(msg.acao))
-    .then((r) => responder(r))
-    .catch((e) => responder({ ok: false, erro: e.message }));
-  return true;
-});
+chrome.runtime.onInstalled.addListener(() => { reaplicar(); });
+chrome.runtime.onStartup.addListener(() => { reaplicar(); });

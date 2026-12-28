@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Escudo de bloqueio",
-  "version": "2.4.0",
-  "description": "Bloqueia anúncios, rastreadores e popups: listas públicas (uBlock, AdGuard, EasyList) atualizadas sozinhas, controle de popups por site e seletor de elementos.",
+  "version": "3.1.2",
+  "description": "Bloqueia anúncios, rastreadores e pop-unders: listas de filtros, listas importadas, seletor de elementos e lista por site.",
   "icons": {
     "48": "icon.png"
   },
@@ -27,8 +27,7 @@
     "tabs",
     "activeTab",
     "scripting",
-    "unlimitedStorage",
-    "alarms"
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "<all_urls>"

@@ -44,21 +44,3 @@ Plug-in no Contas Web
 
 Versão 2.3.2
 - Motor do Contas Web: regras $popup das listas agora valem para popups e abas novas (antes eram ignoradas). Novo metodo bloquearPopup().
-
-Versão 2.3.3
-- Lista popups-sites.txt: bloqueia popups de terceiros abertos pelo animefire.one (anuncios de clique).
-
-Versão 2.3.4
-- Popups de terceiros bloqueados em todos os sites (listas/popups.txt), com excecoes para logins e pagamentos.
-
-Versão 2.3.5
-- Listas remotas: uBlock Origin, AdGuard, EasyList e EasyPrivacy baixadas e atualizadas sozinhas (a cada 6 h, so o que venceu). Ligar/desligar por lista.
-- Motor expõe listasRemotas(), definirListaRemota(), atualizarListasRemotas() e listaBloqueiaPopup().
-
-Versão 2.3.6
-- Página de opções: seção Listas de bloqueio (ligar/desligar, atualizar agora) e seção Popups (modo e regras por site).
-
-Versão 2.4.0 (extensão independente)
-- Listas públicas (uBlock Origin, AdGuard, EasyList, EasyPrivacy) baixadas e atualizadas pela própria extensão (a cada 6 h, com ETag). Ligar/desligar por lista.
-- Popups: decide por site (regras, listas, modo) e pergunta em janela própria: abrir uma vez, sempre permitir ou bloquear.
-- Página de opções com as novas seções. Sem dependência do navegador.

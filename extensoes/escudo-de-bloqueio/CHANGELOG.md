@@ -1,5 +1,8 @@
 # Escudo de bloqueio
 
+## 3.1.2
+- Sem descrição.
+
 ## 2.4.0
 - Sem descrição.
 
