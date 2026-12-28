@@ -3,26 +3,26 @@
     "id": "escudo-de-bloqueio",
     "nome": "Escudo de bloqueio",
     "descricao": "Bloqueia anúncios, rastreadores e pop-unders, com filtros personalizados, seletor de elementos e lista por site.",
-    "descricaoLonga": "Bloqueia anúncios, rastreadores e pop-unders em todas as abas.\n\n• Listas de bloqueio prontas, com ligar e desligar\n• Filtros personalizados (formato ABP)\n• Seletor de elementos para ocultar o que você não quer ver\n• Lista de sites com bloqueio desativado\n• Ajuste fino no YouTube (remove blocos de anúncio no player)",
-    "categoria": "Privacidade",
-    "versao": "4.0.0",
+    "versao": "3.2.1",
     "publicador": "DEVassociados",
     "idLoja": "",
     "loja": "",
-    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/escudo-de-bloqueio-v3.1.2/escudo-de-bloqueio-3.1.2.zip",
-    "sha256": "059a4f22cea412e68a4c12058815e39ef7a5d5149b2703cd622ca15cd23efcce"
+    "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/escudo-de-bloqueio-v3.2.1/escudo-de-bloqueio-3.2.1.zip",
+    "sha256": "f8424a8750b8e0d8a85a15cb0c21c46dc94554ea94dfc3d97e0d6981f25c0a99",
+    "descricaoLonga": "Bloqueia anúncios, rastreadores e pop-unders em todas as abas.\n\n• Listas de bloqueio prontas, com ligar e desligar\n• Filtros personalizados (formato ABP)\n• Seletor de elementos para ocultar o que você não quer ver\n• Lista de sites com bloqueio desativado\n• Ajuste fino no YouTube (remove blocos de anúncio no player)",
+    "categoria": "Privacidade"
   },
   {
     "id": "limpeza-de-dados",
     "nome": "Limpeza de Dados",
     "descricao": "extensão de limpeza feita o navegador CW",
-    "descricaoLonga": "extensão de limpeza feita o navegador CW",
-    "categoria": "Produtividade",
     "versao": "1.0.1",
     "publicador": "DEVassociados",
     "idLoja": "",
     "loja": "",
     "arquivo": "https://github.com/DEVassociados/loja-de-extensoes/releases/download/limpeza-de-dados-v1.0.1/limpeza-de-dados-1.0.1.zip",
-    "sha256": "09d53624584290b6aed11a157ebd8357a7be8bc23f469543fddae58c0a327ada"
+    "sha256": "09d53624584290b6aed11a157ebd8357a7be8bc23f469543fddae58c0a327ada",
+    "descricaoLonga": "extensão de limpeza feita o navegador CW",
+    "categoria": "Produtividade"
   }
 ]
